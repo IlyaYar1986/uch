@@ -1,0 +1,28 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ликвидность и резервирование</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:12px;font:15px/1.45 system-ui;color:#102e47;background:#f1f8f9}main{max-width:760px;margin:auto}button,input{font:inherit;color:inherit;accent-color:#00688a}button{border:0;border-radius:7px;background:white;padding:8px;cursor:pointer}button[aria-pressed=true]{background:#00688a;color:white}header{display:flex;gap:5px}header button:last-child{margin-left:auto}label{display:grid;grid-template-columns:1fr 90px;gap:0 8px;align-items:center;margin:8px 0}input[type=number]{grid-area:1/2/3/3;width:100%;padding:7px;border:1px solid #94b3c2;border-radius:7px}input[type=range]{width:100%;margin:0;height:20px}output{display:block;padding:10px 14px;background:#10354c;color:white;border-radius:12px}strong{font-size:23px;color:#ffda85}.bar{display:flex;height:13px;border-radius:5px;overflow:hidden;margin:7px 0;background:#dbe3eb}small{display:block;font-size:13px;margin-top:6px}@media(max-width:420px){body{font-size:13px;padding:8px}label{grid-template-columns:1fr 76px;margin:6px 0}}</style>
+<main><header><button>Ликвидность</button><button>Резервирование</button><button>Сбросить</button></header>
+<div id="fields"></div><output aria-live="polite"></output><small id="note"></small></main>
+<script>
+const sets=[[['Деньги и вложения, тыс. ₽',10,0,300],['Дебиторка, тыс. ₽',10,0,300],['Запасы, тыс. ₽',12,0,300],['Краткосрочные долги, тыс. ₽',10,1,300]],[['Депозиты банка, млн ₽',100,1,1000],['Ставка резервирования, %',10,0,30]]]
+const out=document.querySelector('output'),buttons=[...document.querySelectorAll('button')],fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2}),bar=(a,b)=>'<div class="bar">'+[[a,b,'#61d3dc'],[0,0,'#ffd073']].map(x=>'<i style="background:'+x[2]+';flex:'+x[0]+'"></i>').join('')+'</div>'
+let mode=0
+function setup(i){
+mode=i;buttons.slice(0,2).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+fields.innerHTML=sets[i].map(([name,v,min,max],k)=>'<label><span>'+name+'</span>'+['range','number'].map(type=>'<input aria-label="'+name+'" type="'+type+'" min="'+min+'" max="'+max+'" step="'+(name.includes('%')?0.5:1)+'" value="'+v+'">').join('')+'</label>').join('')
+for(let row of fields.children){let [a,b]=row.querySelectorAll('input');a.oninput=()=>{b.value=a.value;calc()};b.oninput=()=>{if(b.value!=='')a.value=b.value;calc()};b.onchange=()=>{b.value=a.value;calc()}}
+calc()}
+function calc(){
+let all=[...fields.querySelectorAll('[type=number]')]
+if(all.some(x=>!x.value||!x.validity.valid)){out.textContent='Проверьте значения и границы ползунков.';note.textContent='';return}
+let v=all.map(x=>+x.value)
+if(!mode){
+let [d,dz,z,ko]=v,a12=d+dz,ta=a12+z,abs=d/ko,tek=a12/ko,chok=ta-ko
+note.textContent='Учебная модель: без налогов и резервов. Меняйте суммы и смотрите, как коэффициенты реагируют на структуру активов и долгов.'
+out.innerHTML='Абсолютная　<strong>'+fmt(abs)+'</strong>　· ориентир 1, лучше 2<br>Текущая　<strong>'+fmt(tek)+'</strong>　· ориентир 2<br>Чистый оборотный капитал　<strong>'+fmt(chok)+'</strong> тыс. ₽'+bar(a12+0.001,0).replace('class="bar"','class="bar" style="width:'+100*a12/ko+'%"')+'А1+А2 против краткосрочных долгов (100% = долги)'
+}else{
+let [dep,r]=v,c=dep*(1-r/100),res=dep*r/100
+note.textContent='Эмиссию создаёт кредит: банк выдал кредит — денег в экономике стало больше. Резерв хранится в ЦБ и в обращение не попадает.'
+out.innerHTML='В обращении　<strong>'+fmt(c)+'</strong> млн ₽　· в резерве <strong>'+fmt(res)+'</strong> млн ₽'+bar(c,res)+'Полосы: в обращении · в резерве ЦБ'
+}}
+buttons.forEach((b,i)=>b.onclick=()=>setup(i===2?mode:i));setup(location.hash==='#reserve'?1:0)
+</script></html>
