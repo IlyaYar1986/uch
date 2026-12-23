@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор WACC</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px;font:15px/1.5 system-ui;color:#1f2937;background:#f5f8f8}main{max-width:720px;margin:auto}h3{margin:0 0 4px}label{display:grid;grid-template-columns:1fr 76px;gap:4px 8px;align-items:center;margin:9px 0}input[type=range]{width:100%;height:20px;accent-color:#00688a}input[type=number]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}output{display:block;padding:12px 14px;background:#10354c;color:#fff;border-radius:12px;margin-top:12px}output b{color:#ffda85}label.tax{display:flex;align-items:center;gap:8px;margin:12px 0}label.tax input{accent-color:#00688a}small{display:block;margin-top:8px;color:#526a78}button{border:0;border-radius:8px;background:#00688a;color:#fff;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;margin-right:8px}button.ghost{background:#fff;color:#00688a;border:1px solid #cbd5e1}</style>
+<main><h3>Средневзвешенная стоимость капитала</h3>
+<label><span>Обыкновенные акции, млн ₽</span><input type="range" min="0" max="300" step="5" value="180"><input type="number" min="0" max="300" value="180" aria-label="Обыкновенные акции"></label>
+<label><span>Их цена, %</span><input type="range" min="0" max="40" step="0.5" value="25"><input type="number" min="0" max="40" step="0.1" value="25" aria-label="Цена обыкновенных акций"></label>
+<label><span>Привилегированные акции, млн ₽</span><input type="range" min="0" max="100" step="5" value="40"><input type="number" min="0" max="100" value="40" aria-label="Привилегированные акции"></label>
+<label><span>Их цена, %</span><input type="range" min="0" max="40" step="0.5" value="20"><input type="number" min="0" max="40" step="0.1" value="20" aria-label="Цена привилегированных акций"></label>
+<label><span>Долгосрочный кредит, млн ₽</span><input type="range" min="0" max="100" step="5" value="30"><input type="number" min="0" max="100" value="30" aria-label="Долгосрочный кредит"></label>
+<label><span>Его ставка, %</span><input type="range" min="0" max="40" step="0.5" value="16"><input type="number" min="0" max="40" step="0.1" value="16" aria-label="Ставка долгосрочного кредита"></label>
+<label><span>Краткосрочный кредит, млн ₽</span><input type="range" min="0" max="200" step="5" value="90"><input type="number" min="0" max="200" value="90" aria-label="Краткосрочный кредит"></label>
+<label><span>Его ставка, %</span><input type="range" min="0" max="40" step="0.5" value="15"><input type="number" min="0" max="40" step="0.1" value="15" aria-label="Ставка краткосрочного кредита"></label>
+<label class="tax"><input type="checkbox" id="tax" checked> Учитывать налоговый щит (налог на прибыль 25%)</label>
+<output id="out" aria-live="polite"></output>
+<small>Учебная задача занятия: 180 + 40 + 30 + 90 = 340 млн. Щит применяется только к кредитам: ставка × (1 − 0,25). Попробуйте заменить долгосрочный кредит эмиссией акций и посмотреть, как изменится WACC.</small>
+<button id="reset">Сбросить</button><button class="ghost" id="task2">Замена кредита акциями</button></main>
+<script>
+const rows=[...document.querySelectorAll('label:not(.tax)')].map(l=>[...l.querySelectorAll('input')]);
+rows.forEach(([r,n])=>{r.addEventListener('input',()=>{n.value=r.value;calc()});n.addEventListener('input',()=>{if(n.value!==''){r.value=n.value;calc()}});n.addEventListener('change',()=>{n.value=r.value;calc()})});
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:1});
+function calc(){
+let [oa,po,pa,pp,dk,ds,kk,ks]=rows.map(([r])=>+r.value),tax=document.getElementById('tax').checked;
+let total=oa+pa+dk+kk;if(!total){document.getElementById('out').innerHTML='Добавьте хотя бы один источник.';return}
+let woa=oa/total,wpa=pa/total,wdk=dk/total,wkk=kk/total;
+let w1=woa*po,w2=wpa*pp,w3=wdk*ds*(tax?0.75:1),w4=wkk*ks*(tax?0.75:1);
+let wacc=w1+w2+w3+w4;
+document.getElementById('out').innerHTML='Общий капитал <b>'+fmt(total)+'</b> млн ₽ · доли: акции '+fmt(woa*100)+'%, преф '+fmt(wpa*100)+'%, долг '+fmt((wdk+wkk)*100)+'%<br>Вклады: обыкновенные '+fmt(w1)+' + преф '+fmt(w2)+' + долгосрочный долг '+fmt(w3)+' + краткосрочный '+fmt(w4)+'<br>WACC = <b>'+fmt(wacc)+' %</b>'+(tax?' (с щитом; без щита было бы '+fmt(w1+w2+wdk*ds+wkk*ks)+' %)':' (без щита; со щитом было бы '+fmt(w1+w2+wdk*ds*0.75+wkk*ks*0.75)+' %)');
+}
+document.getElementById('reset').onclick=()=>{let v=[180,25,40,20,30,16,90,15];rows.forEach(([r,n],i)=>{r.value=n.value=v[i]});document.getElementById('tax').checked=true;calc()};
+document.getElementById('task2').onclick=()=>{let v=[210,25,40,20,0,16,90,15];rows.forEach(([r,n],i)=>{r.value=n.value=v[i]});calc()};
+calc();
+</script></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Конвейер: оптимизация и проект</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px;font:15px/1.5 system-ui;color:#1f2937;background:#f8fafc}main{max-width:720px;margin:auto}label{display:grid;grid-template-columns:1fr 80px;gap:4px 8px;align-items:center;margin:10px 0}input[type=range]{width:100%;height:22px;accent-color:#475a78}input[type=number]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}output{display:block;padding:12px 14px;background:#1e293b;color:#fff;border-radius:12px;margin-top:12px;font-weight:600}small{display:block;margin-top:8px;color:#64748b}button{border:0;border-radius:8px;background:#475a78;color:#fff;font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;margin-right:8px}button.ghost{background:#fff;color:#475a78;border:1px solid #cbd5e1}@media(max-width:420px){body{font-size:13px;padding:10px}}</style>
+<main><h3 style="margin:0 0 4px">Конвейер: где кончается оптимизация</h3>
+<label><span>Текущий выпуск, единиц в сутки</span><input type="range" min="0" max="100" value="80"><input type="number" min="0" max="100" value="80" aria-label="Текущий выпуск"></label>
+<label><span>Идеальный выпуск (без простоев), единиц</span><input type="range" min="0" max="100" value="100"><input type="number" min="0" max="100" value="100" aria-label="Идеальный выпуск"></label>
+<output id="out" aria-live="polite"></output>
+<small>Оптимизация приближает к идеалу — но не перепрыгивает его. Чтобы выпускать больше идеала, нужен новый проект: второй конвейер, другое оборудование, другая организация работы.</small>
+<button id="reset">Сбросить</button><button class="ghost" id="proj">Показать «проект»</button></main>
+<script>
+const [cur,ideal]=[...document.querySelectorAll('label')].map(l=>[...l.querySelectorAll('input')]);
+function link(a,b){a.addEventListener('input',()=>{b.value=a.value;calc()});b.addEventListener('input',()=>{if(b.value!==''){a.value=b.value;calc()}});b.addEventListener('change',()=>{b.value=a.value;calc()})}
+link(cur[0],cur[1]);link(ideal[0],ideal[1]);
+function calc(){let c=Math.min(100,Math.max(0,+cur[1].value||0)),i=Math.min(100,Math.max(0,+ideal[1].value||0));let gap=i-c;
+document.getElementById('out').textContent=c>=i?'Вы достигли идеала. Дальше — только проект: второй конвейер, другое оборудование.':'До идеала ещё '+gap+' единиц. Это пространство оптимизации: точечные улучшения без нового результата.';
+}
+document.getElementById('reset').onclick=()=>{cur[0].value=cur[1].value=80;ideal[0].value=ideal[1].value=100;calc()};
+document.getElementById('proj').onclick=()=>{ideal[0].value=ideal[1].value=200;calc();document.querySelector('small').textContent='Так выглядит проект: принципиально новый результат — 200 единиц вместо 100. Понадобятся второй конвейер и вложения. Это уже не оптимизация.'};
+calc();
+</script></html>

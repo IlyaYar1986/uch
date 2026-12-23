@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Треугольник проекта</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:14px;font:15px/1.5 system-ui;color:#1f2937;background:#f8fafc}main{max-width:720px;margin:auto}h3{margin:0 0 8px}label{display:grid;grid-template-columns:1fr 60px;gap:4px 8px;align-items:center;margin:10px 0}input[type=range]{width:100%;height:22px;accent-color:#475a78}input[type=number]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}output{display:block;padding:12px 14px;background:#1e293b;color:#fff;border-radius:12px;margin-top:12px;font-weight:600}small{display:block;margin-top:8px;color:#64748b}</style>
+<main><h3>Скорость — качество — стоимость: выберите два</h3>
+<label><span>Скорость (короткие сроки), из 10</span><input type="range" min="1" max="10" value="5"><input type="number" min="1" max="10" value="5" aria-label="Скорость"></label>
+<label><span>Качество, из 10</span><input type="range" min="1" max="10" value="5"><input type="number" min="1" max="10" value="5" aria-label="Качество"></label>
+<label><span>Стоимость (низкая цена), из 10</span><input type="range" min="1" max="10" value="5"><input type="number" min="1" max="10" value="5" aria-label="Стоимость"></label>
+<output id="out" aria-live="polite"></output>
+<small>Модель: сумма трёх величин ограничена 15 баллами — поэтому максимизировать все три нельзя. Передвиньте два ползунка наверх и посмотрите, что останется третьему. В реальном проекте выбирайте две необходимые вершины треугольника.</small></main>
+<script>
+const rows=[...document.querySelectorAll('label')].map(l=>[...l.querySelectorAll('input')]);
+const cap=15;
+rows.forEach(([r,n])=>{r.addEventListener('input',()=>{n.value=r.value;calc()});n.addEventListener('input',()=>{if(n.value!==''){r.value=Math.min(10,Math.max(1,n.value));calc()}});n.addEventListener('change',()=>{n.value=r.value;calc()})});
+function calc(){
+let vals=rows.map(([r])=>+r.value);let sum=vals.reduce((a,b)=>a+b,0);
+let name=vals[2]===Math.max(...vals)?'стоимостью':vals[1]===Math.max(...vals)?'качеством':'скоростью';
+document.getElementById('out').textContent=sum>cap?'Сумма '+sum+' больше предела '+cap+' — так не бывает: выберите две вершины, третья отдаляется. Сейчас сильнее всего проседает '+ (vals.indexOf(Math.min(...vals))===0?'скорость':vals.indexOf(Math.min(...vals))===1?'качество':'стоимость') +'.':'Сумма '+sum+' из '+cap+'. Можно поднять ещё '+ (cap-sum) +' балла — распределите между двумя приоритетами.';
+}
+calc();
+</script></html>
